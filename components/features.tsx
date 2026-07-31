@@ -1,3 +1,6 @@
+"use client";
+
+import { useRef, useEffect, useState, type ElementType } from "react";
 import {
   Rss,
   BookOpen,
@@ -9,8 +12,15 @@ import {
   Timer,
 } from "lucide-react";
 import { FadeIn } from "@/components/fade-in";
+import { useInView } from "@/hooks/use-in-view";
 
-const features = [
+interface Feature {
+  icon: ElementType;
+  title: string;
+  description: string;
+}
+
+const features: Feature[] = [
   {
     icon: Rss,
     title: "Live Ingestion",
@@ -53,9 +63,79 @@ const features = [
   },
 ];
 
-export function Features() {
+function FeatureCard({ feature, index, isGridVisible }: { feature: Feature; index: number; isGridVisible: boolean }) {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [isHovered, setIsHovered] = useState(false);
+
+  useEffect(() => {
+    const card = cardRef.current;
+    if (!card) return;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const handleMouseMove = (e: MouseEvent) => {
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      card.style.setProperty("--glow-x", `${x}px`);
+      card.style.setProperty("--glow-y", `${y}px`);
+    };
+
+    card.addEventListener("mousemove", handleMouseMove);
+    return () => card.removeEventListener("mousemove", handleMouseMove);
+  }, []);
+
+  const Icon = feature.icon;
+
   return (
-    <section className="px-6 py-20">
+    <div
+      ref={cardRef}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      className="group relative overflow-hidden rounded-lg border border-border bg-card p-5 transition-all duration-300 ease-out hover:border-accent-primary/50 motion-safe:hover:-translate-y-0.5 motion-safe:hover:shadow-[0_6px_20px_-4px] motion-safe:hover:shadow-accent-primary/15"
+      style={{
+        opacity: isGridVisible ? 1 : 0,
+        transform: isGridVisible
+          ? isHovered
+            ? "translateY(-2px)"
+            : "translateY(0)"
+          : "translateY(12px)",
+        transition: `opacity 0.5s ease-out ${index * 60}ms, transform 0.3s ease-out ${index * 60}ms, border-color 0.3s ease, box-shadow 0.3s ease`,
+        // Default glow coordinates at center
+        ["--glow-x" as string]: "50%",
+        ["--glow-y" as string]: "50%",
+      }}
+    >
+      {/* Cursor-following radial glow background overlay */}
+      <div
+        className="pointer-events-none absolute inset-0 rounded-lg opacity-0 transition-opacity duration-300 group-hover:opacity-100 motion-reduce:hidden"
+        style={{
+          background: `radial-gradient(180px circle at var(--glow-x) var(--glow-y), oklch(from var(--accent-primary) l c h / 0.1), transparent 75%)`,
+        }}
+        aria-hidden="true"
+      />
+
+      {/* Icon in bordered square */}
+      <div className="relative z-10 mb-3 flex size-9 items-center justify-center rounded-md border border-border bg-background transition-colors duration-250 group-hover:border-accent-primary/40">
+        <Icon className="size-4 text-muted-foreground transition-colors duration-250 group-hover:text-accent-primary" />
+      </div>
+
+      {/* Content */}
+      <div className="relative z-10">
+        <h3 className="mb-1 text-sm font-semibold text-foreground">{feature.title}</h3>
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          {feature.description}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+export function Features() {
+  const { ref, isVisible } = useInView(0.15);
+
+  return (
+    <section className="px-6 py-20" ref={ref}>
       <div className="mx-auto max-w-[1100px]">
         <FadeIn>
           <h2 className="mb-4 text-center text-2xl font-bold tracking-tight sm:text-3xl">
@@ -70,17 +150,12 @@ export function Features() {
         {/* Dense grid */}
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {features.map((feature, i) => (
-            <FadeIn key={feature.title} delay={i * 50}>
-              <div className="group rounded-lg border border-border p-5 transition-all duration-200 hover:border-accent-primary/40 hover:shadow-[0_0_20px_-4px] hover:shadow-accent-primary/10">
-                <div className="mb-3 flex size-9 items-center justify-center rounded-md border border-border transition-colors duration-200 group-hover:border-accent-primary/30">
-                  <feature.icon className="size-4 text-muted-foreground transition-colors duration-200 group-hover:text-accent-primary" />
-                </div>
-                <h3 className="mb-1 text-sm font-semibold">{feature.title}</h3>
-                <p className="text-xs leading-relaxed text-muted-foreground">
-                  {feature.description}
-                </p>
-              </div>
-            </FadeIn>
+            <FeatureCard
+              key={feature.title}
+              feature={feature}
+              index={i}
+              isGridVisible={isVisible}
+            />
           ))}
         </div>
       </div>

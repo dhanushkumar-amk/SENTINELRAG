@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/collapsible";
 import { FadeIn } from "@/components/fade-in";
 import { useInView } from "@/hooks/use-in-view";
+import { ParallaxCard } from "@/components/parallax-card";
 
 /* ------------------------------------------------------------------ */
 /* 1. Memory sidebar — interactive                                     */
@@ -381,7 +382,7 @@ export function ProductDeepDive() {
 
                 {/* Visual */}
                 <div className="w-full flex-1 md:max-w-[520px]">
-                  {section.visual}
+                  <ParallaxCard>{section.visual}</ParallaxCard>
                 </div>
               </div>
             </FadeIn>

@@ -1,116 +1,182 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { FadeIn } from "@/components/fade-in";
+import { DotGrid } from "@/components/dot-grid";
+import { MagneticButton } from "@/components/magnetic-button";
+import { TypingDemo } from "@/components/typing-demo";
+
+/* ------------------------------------------------------------------ */
+/* Kinetic headline — words reveal with stagger                        */
+/* ------------------------------------------------------------------ */
+
+const headlineWords = ["See", "what", "your", "AI", "actually"];
+const accentWord = "knows";
+
+function KineticHeadline() {
+  const [revealed, setRevealed] = useState(false);
+
+  useEffect(() => {
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const delay = prefersReduced ? 0 : 200;
+    const t = setTimeout(() => setRevealed(true), delay);
+    return () => clearTimeout(t);
+  }, []);
+
+  return (
+    <h1
+      className="mx-auto max-w-[800px] tracking-[-0.03em]"
+      style={{ fontSize: "clamp(2.5rem, 5vw, 3.75rem)", fontWeight: 650, lineHeight: 1.05 }}
+    >
+      {headlineWords.map((word, i) => (
+        <span
+          key={i}
+          className="inline-block transition-all duration-500 ease-out"
+          style={{
+            opacity: revealed ? 1 : 0,
+            transform: revealed ? "translateY(0)" : "translateY(12px)",
+            transitionDelay: `${i * 40}ms`,
+          }}
+        >
+          {word}&nbsp;
+        </span>
+      ))}
+      <span
+        className="inline-block text-accent-primary transition-all duration-500 ease-out"
+        style={{
+          opacity: revealed ? 1 : 0,
+          transform: revealed ? "translateY(0)" : "translateY(12px)",
+          transitionDelay: `${headlineWords.length * 40}ms`,
+        }}
+      >
+        {accentWord}
+      </span>
+      <span
+        className="inline-block transition-all duration-500 ease-out"
+        style={{
+          opacity: revealed ? 1 : 0,
+          transform: revealed ? "translateY(0)" : "translateY(12px)",
+          transitionDelay: `${(headlineWords.length + 1) * 40}ms`,
+        }}
+      >
+        .
+      </span>
+    </h1>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Cascading reveal controller                                         */
+/* ------------------------------------------------------------------ */
+
+function useCascade() {
+  const [step, setStep] = useState(0);
+
+  useEffect(() => {
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) {
+      const t = setTimeout(() => setStep(5), 0);
+      return () => clearTimeout(t);
+    }
+    const delays = [100, 200, 600, 800, 1000];
+    const timers = delays.map((d, i) => setTimeout(() => setStep(i + 1), d));
+    return () => timers.forEach(clearTimeout);
+  }, []);
+
+  return step;
+}
+
+/* ------------------------------------------------------------------ */
+/* Hero                                                                */
+/* ------------------------------------------------------------------ */
 
 export function Hero() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const step = useCascade();
+
   return (
-    <section className="px-6 pb-16 pt-20">
+    <section ref={sectionRef} className="relative overflow-hidden px-6 pb-16 pt-20">
+      {/* Layer 1: Ambient gradient blob */}
+      <div
+        className="pointer-events-none absolute left-1/2 top-1/3 -z-10 size-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent-primary/8 blur-[120px] motion-safe:animate-blob"
+        aria-hidden="true"
+      />
+
+      {/* Layer 2: Dot grid */}
+      <div className="pointer-events-none absolute inset-0 -z-5" aria-hidden="true">
+        <DotGrid />
+      </div>
+
       <div className="h-14" />
 
-      <div className="mx-auto flex w-full max-w-[1100px] flex-col items-center text-center">
-        <FadeIn>
-          {/* Badge */}
-          <div className="mb-6 flex justify-center">
-            <Badge variant="outline" className="rounded-full px-3 py-1 text-xs">
-              Now evaluating 300+ test cases in CI
-            </Badge>
-          </div>
+      <div className="relative z-10 mx-auto flex w-full max-w-[1100px] flex-col items-center text-center">
+        {/* Badge — step 1 */}
+        <div
+          className="mb-6 flex justify-center transition-all duration-500 ease-out"
+          style={{
+            opacity: step >= 1 ? 1 : 0,
+            transform: step >= 1 ? "translateY(0)" : "translateY(8px)",
+          }}
+        >
+          <Badge variant="outline" className="rounded-full px-3 py-1 text-xs">
+            Now evaluating 300+ test cases in CI
+          </Badge>
+        </div>
 
-          {/* Headline — one word in accent */}
-          <h1
-            className="mx-auto max-w-[800px] tracking-[-0.03em]"
-            style={{ fontSize: "clamp(2.5rem, 5vw, 3.75rem)", fontWeight: 650, lineHeight: 1.05 }}
-          >
-            See what your AI actually{" "}
-            <span className="text-accent-primary">knows</span>.
-          </h1>
+        {/* Headline — step 2 */}
+        <div style={{ opacity: step >= 2 ? 1 : 0 }}>
+          <KineticHeadline />
+        </div>
 
-          {/* Subheadline */}
-          <p className="mx-auto mt-5 max-w-[520px] text-lg leading-[1.6] text-muted-foreground">
-            Retrieval-augmented generation with live data, persistent memory, and
-            a guardrail agent — evaluated before every deploy.
-          </p>
+        {/* Subheadline — step 3 */}
+        <p
+          className="mx-auto mt-5 max-w-[520px] text-lg leading-[1.6] text-muted-foreground transition-all duration-500 ease-out"
+          style={{
+            opacity: step >= 3 ? 1 : 0,
+            transform: step >= 3 ? "translateY(0)" : "translateY(8px)",
+          }}
+        >
+          Retrieval-augmented generation with live data, persistent memory, and
+          a guardrail agent — evaluated before every deploy.
+        </p>
 
-          {/* CTA buttons */}
-          <div className="mt-8 flex items-center justify-center gap-3">
+        {/* CTA buttons — step 4 */}
+        <div
+          className="mt-8 flex items-center justify-center gap-3 transition-all duration-500 ease-out"
+          style={{
+            opacity: step >= 4 ? 1 : 0,
+            transform: step >= 4 ? "translateY(0)" : "translateY(8px)",
+          }}
+        >
+          <MagneticButton>
             <Button
               size="lg"
-              className="h-10 rounded-md bg-accent-primary text-white transition-transform duration-150 hover:bg-accent-primary/90 hover:scale-[1.01]"
+              className="h-10 rounded-md bg-accent-primary text-white shadow-[0_0_20px_-4px] shadow-accent-primary/30 transition-all duration-300 hover:bg-accent-primary/90 hover:shadow-[0_0_30px_-2px] hover:shadow-accent-primary/50 hover:scale-[1.01]"
             >
               Try the Demo
             </Button>
-            <Button
-              variant="outline"
-              size="lg"
-              className="h-10 rounded-md border-foreground/20 transition-transform duration-150 hover:scale-[1.01]"
-            >
-              View Architecture
-            </Button>
-          </div>
-        </FadeIn>
+          </MagneticButton>
+          <Button
+            variant="outline"
+            size="lg"
+            className="h-10 rounded-md border-foreground/20 transition-transform duration-150 hover:scale-[1.01]"
+          >
+            View Architecture
+          </Button>
+        </div>
 
-        {/* Chat UI mockup — recreation of /chat page */}
-        <FadeIn delay={200} className="mt-14 w-full">
-          <div className="mx-auto max-w-[720px] overflow-hidden rounded-xl border border-border bg-card text-left">
-            {/* Top bar */}
-            <div className="flex items-center justify-between border-b border-border px-5 py-3">
-              <div className="flex items-center gap-2">
-                <div className="size-2 rounded-full bg-accent-success" />
-                <span className="text-xs font-medium">SentinelRAG Chat</span>
-              </div>
-              <span className="text-xs text-muted-foreground">v2.3 · 3 sources connected</span>
-            </div>
-
-            {/* Chat messages */}
-            <div className="space-y-5 px-5 py-5">
-              {/* User message */}
-              <div className="flex justify-end">
-                <div className="max-w-[80%] rounded-lg rounded-br-sm bg-muted px-4 py-2.5 text-sm">
-                  What changed in the v2.3 compliance policy?
-                </div>
-              </div>
-
-              {/* AI response */}
-              <div className="flex justify-start">
-                <div className="max-w-[85%] space-y-3">
-                  <div className="rounded-lg rounded-bl-sm border border-border px-4 py-3 text-sm leading-relaxed text-muted-foreground">
-                    The v2.3 compliance policy introduces three key changes:
-                    mandatory encryption at rest for all PII fields, a 90-day
-                    data retention ceiling for audit logs, and quarterly
-                    third-party penetration testing.
-                  </div>
-
-                  {/* Metadata row */}
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center rounded-md bg-accent-success/10 px-2 py-0.5 text-xs font-medium text-accent-success">
-                      ✓ High confidence
-                    </span>
-                    <span className="inline-flex items-center rounded-md border border-border px-2 py-0.5 text-xs text-muted-foreground">
-                      compliance-policy-v2.3.pdf
-                    </span>
-                    <span className="inline-flex items-center rounded-md border border-border px-2 py-0.5 text-xs text-muted-foreground">
-                      internal-memo-2024-03.md
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Input bar */}
-            <div className="border-t border-border px-5 py-3">
-              <div className="flex items-center rounded-lg border border-border px-3 py-2">
-                <span className="flex-1 text-sm text-muted-foreground/50">Ask a follow-up…</span>
-                <div className="size-6 rounded-md bg-accent-primary/10 flex items-center justify-center">
-                  <svg className="size-3.5 text-accent-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 10.5 12 3m0 0 7.5 7.5M12 3v18" />
-                  </svg>
-                </div>
-              </div>
-            </div>
-          </div>
-
+        {/* Typing demo — step 5 */}
+        <div
+          className="mt-14 w-full transition-all duration-700 ease-out"
+          style={{
+            opacity: step >= 5 ? 1 : 0,
+            transform: step >= 5 ? "translateY(0)" : "translateY(16px)",
+          }}
+        >
+          <TypingDemo />
           <div className="h-16" />
-        </FadeIn>
+        </div>
       </div>
     </section>
   );
