@@ -5,7 +5,12 @@ import { useEffect, useState } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 
-export function Header() {
+interface HeaderProps {
+  rightActions?: React.ReactNode;
+  fullWidth?: boolean;
+}
+
+export function Header({ rightActions, fullWidth = false }: HeaderProps) {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -22,16 +27,50 @@ export function Header() {
           : "bg-background/95 backdrop-blur-sm"
       }`}
     >
-      <div className="mx-auto flex h-14 max-w-[1100px] items-center justify-between px-6">
+      <div
+        className={`mx-auto flex h-14 items-center justify-between px-6 ${
+          fullWidth ? "w-full max-w-full px-4 sm:px-6" : "max-w-[1100px]"
+        }`}
+      >
         {/* Wordmark */}
         <Link href="/" className="text-base font-bold tracking-tight">
           SentinelRAG
         </Link>
 
         {/* Right side */}
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1.5">
           {/* Nav links — hidden on mobile */}
           <nav className="mr-2 hidden items-center gap-1 sm:flex">
+            <Link
+              href="/guardrails"
+              className="rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors duration-150 hover:text-accent-primary"
+            >
+              Guardrails
+            </Link>
+            <Link
+              href="/live-feed"
+              className="rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors duration-150 hover:text-accent-primary"
+            >
+              Live Feed
+            </Link>
+            <Link
+              href="/dashboard"
+              className="rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors duration-150 hover:text-accent-primary"
+            >
+              Dashboard
+            </Link>
+            <Link
+              href="/chat"
+              className="rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors duration-150 hover:text-accent-primary"
+            >
+              Chat
+            </Link>
+            <Link
+              href="/architecture"
+              className="rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors duration-150 hover:text-accent-primary"
+            >
+              Architecture
+            </Link>
             <Link
               href="#"
               className="rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors duration-150 hover:text-accent-primary"
@@ -47,6 +86,8 @@ export function Header() {
           </nav>
 
           <ThemeToggle />
+
+          {rightActions}
 
           <Button size="sm" className="ml-1 rounded-md bg-accent-primary text-white hover:bg-accent-primary/90">
             Try Demo

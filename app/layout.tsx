@@ -4,6 +4,7 @@ import "./globals.css";
 import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/components/theme-provider";
 import { NoiseOverlay } from "@/components/noise-overlay";
+import { Toaster } from "sonner";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -39,6 +40,7 @@ export default function RootLayout({
           enableSystem
         >
           <NoiseOverlay />
+          <Toaster position="bottom-right" />
           {children}
         </ThemeProvider>
       </body>
