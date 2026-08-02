@@ -42,6 +42,18 @@ export function Header({ rightActions, fullWidth = false }: HeaderProps) {
           {/* Nav links — hidden on mobile */}
           <nav className="mr-2 hidden items-center gap-1 sm:flex">
             <Link
+              href="/settings"
+              className="rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors duration-150 hover:text-accent-primary"
+            >
+              Settings
+            </Link>
+            <Link
+              href="/evals"
+              className="rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors duration-150 hover:text-accent-primary"
+            >
+              Evals
+            </Link>
+            <Link
               href="/guardrails"
               className="rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors duration-150 hover:text-accent-primary"
             >
